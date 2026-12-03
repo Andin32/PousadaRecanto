@@ -54,28 +54,28 @@ namespace PousadaRecanto.Apresentacao
                     ListarQuartos();
                     break;
                 case "2":
-                    // TODO: Buscar quartos disponível
+                    BuscarDisponiveis();
                     break;
                 case "3":
-                    // TODO: Simular orçamento 
+                    SimularOrcamento();
                     break;
                 case "4":
-                    // TODO: Realizar o check-in
+                    RealizarCheckIn();
                     break;
                 case "5":
-                    // TODO: Registrar consumo
+                    RegistrarConsumo();
                     break;
                 case "6":
-                    // TODO: Realizar o check-out
+                    RealizarCheckOut();
                     break;
                 case "7":
-                    // TODO: Concluir limpeza do quarto
+                    ConcluirLimpeza();
                     break;
                 case "8":
-                    // TODO: Listar hospedagens ativas
+                    ListarHospedagemAtivas();
                     break;
                 case "9":
-                    // TODO: Consultar faturamento
+                    ConsultarFaturamento();
                     break;
                 case "0":
                     Console.WriteLine("Até Logo!");
@@ -94,6 +94,116 @@ namespace PousadaRecanto.Apresentacao
         private void ListarQuartos(){
             ExibirQuartos(Gerenciador.ListarQuartos());
 
+        }
+        private void BuscarDisponiveis(){
+            int hospedes = LerInteiro("Quantidade de hóspede:");
+
+            List<Quarto> disponiveis = Gerenciador.listarQuartosDisponiveis(hospedes);
+
+            if (disponiveis.Count == 0)
+                Console.WriteLine("Nenhum quarto disponível:");
+            else
+                ExibirQuartos(disponiveis);
+        }
+        private void SimularOrcamento(){
+            int numero = LerInteiro("Número do quarto: ");
+            int hospedes = LerInteiro("Quantidade de hóspedes: ");
+            int noites = LerInteiro("Quantidade de noites: ");
+
+            decimal valorEstimado = Gerenciador.SimularValor(numero, hospedes, noites);
+            Console.WriteLine($"Valor estimado da hospedagem: {valorEstimado:C}");
+        }
+        private void RealizarCheckIn(){
+            int numero = LerInteiro("Número do quarto: ");
+            string nome = LerTexto("Nome  do Hóspede responsável: ");
+            string cpf = LerTexto("CPF (somene números: ");
+            string telefone = LerTexto("Telefone: ");
+            int qtsPessoas = LerInteiro("Quantidade de hóspedes: ");
+            int noites = LerInteiro("Quantidade de noites: ");
+
+            Hospede hospede = new Hospede(nome, cpf, telefone);
+            Hospedagem hospedagem = Gerenciador.RealizarCheckIn(numero, hospede, qtsPessoas, noites);
+
+            decimal diarias = hospedagem.CalcularValorDiarias();
+            Console.WriteLine($"\nCheck-in realizado para {hospede.Nome}");
+            Console.WriteLine($"Valor previsto das diárias: {diarias:C}");
+        }
+        private void RegistrarConsumo(){
+            int numero = LerInteiro("Numero do quarto: ");
+            string descricao = LerTexto("Descrição do item: ");
+            decimal valor = LerDecimal("Valor unitário: ");
+            int quantidade = LerInteiro("Quantidade: ");
+
+            Gerenciador.RegistrarConsumo(numero, descricao, valor, quantidade);
+            Console.WriteLine("\nConsumo registrado com sucesso. ");
+        }
+        private void ExibirExtrato(Hospedagem h){
+            Console.WriteLine($"\n=== EXTRATO QUARTO {h.Quarto.Numero} ===\n");
+            Console.WriteLine($"Cliente: {h.Hospede.Nome} (CPF {h.Hospede.CPF})");
+            Console.WriteLine($"Hóspedes: {h.QuantidadeHospedes} | Noites: {h.Noites}");
+            Console.WriteLine($"Diáris: {h.CalcularValorDiarias():C}");
+            
+            Console.WriteLine("Consumo:");
+            if (h.Consumos.Count == 0)
+                Console.WriteLine(" (nenhum");
+
+            foreach (Consumo c in h.Consumos) 
+                Console.WriteLine($"{c.Quantidade} x {c.Descricao} ({c.ValorUnitario:C}) = ({c.Subtotal:C}");
+
+
+            Console.WriteLine($"Total de consumos: {h.CalcularValorConsumo():C}");
+            Console.WriteLine($"TOTAL GERAL: {h.CalcularValorTotal():C}");
+            }
+        private void RealizarCheckOut() {
+            int numero = LerInteiro("Número do quarto: ");
+            Hospedagem hospedagem = Gerenciador.RealizarCheckOut(numero);
+            ExibirExtrato(hospedagem);
+
+        }
+        private void ConcluirLimpeza(){
+            int numero = LerInteiro("Número do quarto: ");
+            Gerenciador.ConcluirLimpeza(numero);
+            Console.WriteLine($"Quarto {numero} Liberado e disponível. ");
+
+        }
+        private void ListarHospedagemAtivas(){
+            List<Hospedagem> ativas = Gerenciador.ListarHospedagensAtivas();
+
+            if (ativas.Count == 0)
+            {
+                Console.WriteLine("Nenhum hospedagem ativa no momento.");
+                return;
+            }
+                foreach (Hospedagem h in ativas){
+                    Console.WriteLine($"Quarto {h.Quarto.Numero} | {h.Hospede.Nome} | {h.Noites} noites | Parcial: {h.CalcularValorTotal():C}");
+
+                }            
+        }
+        private void ConsultarFaturamento(){
+            decimal faturamento = Gerenciador.CalcularFaturamento();
+            Console.WriteLine($"FATURAMENTO TOTAL: {faturamento:C}");
+        }
+
+        private string LerTexto(string rotulo){
+            Console.Write(rotulo);
+            string texto = Console.ReadLine();
+            return texto == null ? "" : texto.Trim();
+        }
+        private int LerInteiro(string rotulo){
+            while (true){
+                if (int.TryParse(LerTexto(rotulo), out int valor))
+                    return valor;
+
+                Console.WriteLine("Digite um número inteiro válido.");
+            }
+        }
+        private decimal LerDecimal(string rotulo) { 
+            while (true){
+                if (decimal.TryParse(LerTexto(rotulo), out decimal valor))
+                    return valor;
+
+                Console.WriteLine("Digite um número válido (ex: 5,90).");
+            }
         }
     }
 }

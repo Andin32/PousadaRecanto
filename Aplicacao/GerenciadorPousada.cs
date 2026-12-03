@@ -82,7 +82,7 @@ namespace PousadaRecanto.Aplicacao
             _hospedagens.Add(hospedagem);
             return hospedagem;          
         }
-        public void RegistroConsumo(int NumeroQuarto, string Descricao, decimal ValorUnidade, int Quantidade){
+        public void RegistrarConsumo(int NumeroQuarto, string Descricao, decimal ValorUnidade, int Quantidade){
             Hospedagem hospedagem = BuscarHospedagemAtiva(NumeroQuarto);
             Consumo consumoDaVez = new Consumo(Descricao, ValorUnidade, Quantidade);
             hospedagem.AdicionarConsumo(consumoDaVez);
